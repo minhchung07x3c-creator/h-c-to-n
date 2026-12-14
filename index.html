@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#16a34a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Học Toán 1–5" />
+<meta name="description" content="Ứng dụng học toán lớp 1–5: bài tập tự sinh ngẫu nhiên mỗi lượt, ô viết tay S Pen, đề thi học kì. Bản PWA tĩnh để đưa lên GitHub Pages và ghim ra màn hình chính." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%2316a34a'/%3E%3Ctext x='50' y='66' font-size='48' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E%2B%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>Học Toán Lớp 1–5 — Bản PWA tĩnh (GitHub Pages)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0@400;0@600;0@700;0@800;1@400&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#eef7ee; --bg2:#e3f2fd; --card:#ffffff; --ink:#17301d; --muted:#5b7263;
+  --line:#d7e8d7; --green:#16a34a; --green-d:#15803d; --blue:#0284c7; --sky:#e0f2fe;
+  --amber:#f59e0b; --orange:#ea580c; --pink:#db2777; --violet:#7c3aed;
+  --good:#16a34a; --bad:#dc2626; --soft:#f0fdf4; --shadow:0 10px 30px rgba(22,101,52,.12);
+  --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1a12; --bg2:#0a1622; --card:#152a1c; --ink:#e7f5ea; --muted:#a7c4ae;
+    --line:#2b4a35; --sky:#12314a; --soft:#1a3524; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+h1,h2,h3,.baloo{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:44px}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- Hero ---------- */
+.hero{margin:18px auto 0;max-width:1060px;padding:0 16px}
+.hero-card{position:relative;overflow:hidden;border-radius:28px;color:#fff;
+  background:linear-gradient(120deg,#16a34a 0%,#0ea5a4 55%,#0284c7 100%);
+  padding:26px 24px 24px;box-shadow:var(--shadow)}
+.hero-card::after{content:"";position:absolute;right:-60px;top:-60px;width:230px;height:230px;border-radius:50%;
+  background:rgba(255,255,255,.14)}
+.hero-card::before{content:"";position:absolute;right:90px;bottom:-90px;width:170px;height:170px;border-radius:50%;
+  background:rgba(255,255,255,.10)}
+.hero-flex{display:flex;gap:20px;align-items:center;position:relative;z-index:1}
+.owl{flex:0 0 auto;width:118px;height:118px}
+.hero h1{margin:0 0 4px;font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.08;font-weight:800}
+.hero .tag{margin:0 0 6px;font-size:clamp(1rem,2.4vw,1.2rem);font-weight:700;opacity:.97}
+.hero .sub{margin:0;font-size:.95rem;opacity:.92;max-width:56ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:999px;padding:10px 20px;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-white{background:#fff;color:#15803d}
+.btn-ghost{background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.65)}
+.btn-green{background:var(--green);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-amber{background:var(--amber);color:#422006}
+.btn-line{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;
+  padding:6px 14px;font-weight:800;font-size:.92rem}
+.chip b{font-size:1.05rem}
+
+/* ---------- Sections ---------- */
+section.block{margin-top:30px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head h2{margin:0;font-size:1.45rem}
+.sec-head p{margin:0;color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+
+/* Grades */
+.grades{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.grade-btn{border:3px solid transparent;border-radius:18px;padding:14px 6px 12px;color:#fff;font-weight:800;
+  font-family:"Baloo 2",sans-serif;font-size:1.15rem;line-height:1.15;text-align:center;min-height:76px}
+.grade-btn small{display:block;font-family:"Nunito",sans-serif;font-weight:700;font-size:.74rem;opacity:.92;margin-top:3px}
+.grade-btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--card),0 0 0 6px currentColor}
+.g1{background:#f59e0b}.g2{background:#0284c7}.g3{background:#16a34a}.g4{background:#7c3aed}.g5{background:#db2777}
+@media(max-width:640px){.grades{grid-template-columns:repeat(3,1fr)}.grade-btn:last-child{grid-column:auto}}
+
+/* Daily */
+.daily{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.daily .big{font-size:1.25rem;font-weight:800}
+.daily p{margin:4px 0 0;color:var(--muted)}
+
+/* Topics */
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.level-btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:800}
+.level-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.topic{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--card);text-align:left;width:100%;
+  display:flex;flex-direction:column;gap:6px;min-height:132px}
+.topic:hover{border-color:var(--green)}
+.topic .ic{font-size:1.7rem;line-height:1}
+.topic .t{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.08rem}
+.topic .d{color:var(--muted);font-size:.86rem;font-weight:600}
+.topic .bar{height:9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:auto}
+.topic .bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+.topic .meta{font-size:.8rem;color:var(--muted);font-weight:700}
+
+/* Quiz */
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qprog{flex:1;min-width:140px;height:12px;background:var(--soft);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.qprog i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#0ea5a4);transition:width .3s}
+.qtext{font-size:clamp(1.25rem,3.4vw,1.6rem);font-weight:800;line-height:1.45;margin:16px 0 6px}
+.qfig{margin:10px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:520px){.choices{grid-template-columns:1fr}}
+.choice{border:2.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;font-size:1.2rem;font-weight:800;text-align:center;color:var(--ink)}
+.choice:hover{border-color:var(--blue)}
+.choice.right{border-color:var(--good);background:var(--soft)}
+.choice.wrong{border-color:var(--bad);background:#fef2f2}
+@media (prefers-color-scheme: dark){.choice.wrong{background:#3d1515}}
+.choice:disabled{opacity:.85;cursor:default}
+.fillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.fillrow input{flex:1;min-width:150px;font-size:1.3rem;font-weight:800;padding:10px 14px;border:2.5px solid var(--line);
+  border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit}
+.feedback{margin-top:16px;border-radius:16px;padding:14px 16px;font-weight:700;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:#dcfce7;color:#14532d;border:2px solid #86efac}
+.feedback.no{background:#fee2e2;color:#7f1d1d;border:2px solid #fca5a5}
+@media (prefers-color-scheme: dark){.feedback.ok{background:#12351f;color:#bbf7d0}.feedback.no{background:#3d1515;color:#fecaca}}
+.feedback .explain{font-weight:600;margin-top:6px;white-space:pre-line}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hidden{display:none !important}
+
+/* Handwriting */
+.hw{margin-top:16px;border:2px dashed var(--line);border-radius:16px;padding:12px;background:var(--soft)}
+.hw-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.hw-tools .lbl{font-weight:800;margin-right:2px}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0;min-height:40px}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.tool-btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;min-height:40px}
+.tool-btn[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+canvas.pad{width:100%;height:230px;display:block;border-radius:12px;background:#fffdf5;touch-action:none;
+  background-image:repeating-linear-gradient(#fffdf5,#fffdf5 31px,#dbeafe 32px);border:1.5px solid var(--line)}
+@media (prefers-color-scheme: dark){canvas.pad{background-color:#fdfdf8;background-image:repeating-linear-gradient(#fdfdf8,#fdfdf8 31px,#bfdbfe 32px)}}
+canvas.pad.tall{height:300px}
+.hw-note{font-size:.85rem;color:var(--muted);font-weight:600;margin-top:8px}
+
+/* Lists / report */
+.rows{display:flex;flex-direction:column;gap:10px}
+.row-item{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.row-item .rt{font-weight:800}
+.row-item .rm{color:var(--muted);font-size:.88rem;font-weight:600}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800;color:#fff}
+.tag.g{background:var(--green)}.tag.b{background:var(--blue)}.tag.a{background:var(--amber);color:#422006}.tag.p{background:var(--pink)}
+.check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.check-list li{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700}
+.check-list .box{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2.5px solid var(--green);margin-top:1px;position:relative}
+.check-list li.done .box{background:var(--green)}
+.check-list li.done .box::after{content:"✓";color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-size:.9rem}
+.check-list li.done span{text-decoration:line-through;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gallery figure{margin:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.gallery img{width:100%;display:block}
+.gallery figcaption{padding:8px 10px;font-size:.85rem;font-weight:700;color:#334155;background:#fff}
+.empty{color:var(--muted);font-weight:700;border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+
+/* PWA guide */
+.steps{counter-reset:st;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;font-weight:600}
+.steps li::before{content:counter(st);flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--green);
+  color:#fff;font-weight:800;display:grid;place-items:center;font-family:"Baloo 2",sans-serif}
+pre.code{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+details.codebox{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card)}
+details.codebox summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.faq{display:flex;flex-direction:column;gap:10px}
+.faq .q{font-weight:800}
+.faq .a{color:var(--muted);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.hero-flex{flex-direction:column;text-align:center}.hero-actions,.chips{justify-content:center}}
+.score-big{font-family:"Baloo 2",sans-serif;font-size:2.2rem;font-weight:800;text-align:center}
+.center{text-align:center}
+footer{margin-top:36px;color:var(--muted);font-size:.88rem;font-weight:600;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
+  transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;
+  font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-card">
+    <div class="hero-flex">
+      <svg class="owl" viewBox="0 0 120 120" role="img" aria-label="Cú mèo Mino, linh vật của app">
+        <ellipse cx="60" cy="66" rx="42" ry="46" fill="#fbbf24"/>
+        <ellipse cx="60" cy="76" rx="30" ry="32" fill="#fef3c7"/>
+        <circle cx="44" cy="52" r="15" fill="#fff"/><circle cx="76" cy="52" r="15" fill="#fff"/>
+        <circle cx="44" cy="54" r="7.5" fill="#1f2937"/><circle cx="76" cy="54" r="7.5" fill="#1f2937"/>
+        <circle cx="46.5" cy="51" r="2.4" fill="#fff"/><circle cx="78.5" cy="51" r="2.4" fill="#fff"/>
+        <path d="M54 66 L66 66 L60 74 Z" fill="#ea580c"/>
+        <path d="M22 34 Q14 14 34 18 Q26 28 22 34Z" fill="#f59e0b"/>
+        <path d="M98 34 Q106 14 86 18 Q94 28 98 34Z" fill="#f59e0b"/>
+        <rect x="38" y="98" width="16" height="7" rx="3.5" fill="#ea580c"/><rect x="66" y="98" width="16" height="7" rx="3.5" fill="#ea580c"/>
+        <path d="M84 84 l14 8 M90 80 l12 10" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Học Toán Lớp 1–5</h1>
+        <p class="tag">Học toán mỗi ngày một chút!</p>
+        <p class="sub">Bản PWA tĩnh: bài tập tự sinh số mới mỗi lượt nên không bao giờ hết đề, có ô viết tay cho bút S Pen. Đưa lên GitHub Pages là ghim được ra màn hình chính như một app thật.</p>
+        <div class="hero-actions">
+          <button class="btn btn-white" id="btnStart">▶ Bắt đầu học</button>
+          <a class="btn btn-ghost" href="#pwa" style="text-decoration:none">Cách đưa lên GitHub Pages</a>
+        </div>
+        <div class="chips" aria-label="Tiến trình học">
+          <span class="chip">⭐ Tổng sao: <b id="chipStars">0</b></span>
+          <span class="chip">🔥 Chuỗi ngày: <b id="chipStreak">0</b></span>
+          <span class="chip">✏️ Đã làm: <b id="chipDone">0</b> câu</span>
+          <span class="chip">🖊️ Chờ bố mẹ kiểm tra: <b id="chipPending">0</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- Chọn lớp -->
+  <section class="block" aria-labelledby="h-grade">
+    <div class="sec-head"><h2 id="h-grade">1 · Chọn lớp</h2><p>Mỗi lớp có bộ chủ đề và phạm vi số riêng theo chương trình GDPT 2018.</p></div>
+    <div class="grades" id="grades" role="group" aria-label="Chọn lớp"></div>
+  </section>
+
+  <!-- Bài toán mỗi ngày -->
+  <section class="block" aria-labelledby="h-daily">
+    <div class="card daily">
+      <div style="font-size:2.2rem" aria-hidden="true">🦉</div>
+      <div style="flex:1;min-width:220px">
+        <div class="big baloo">Bài toán mỗi ngày — Lớp <span id="dailyGrade">3</span></div>
+        <p id="dailyText">Một câu duy nhất cho hôm nay. Bấm để làm ngay, đúng được cộng sao như thường!</p>
+      </div>
+      <button class="btn btn-amber" id="btnDaily">Làm bài hôm nay</button>
+    </div>
+  </section>
+
+  <!-- Chủ đề -->
+  <section class="block" aria-labelledby="h-topics">
+    <div class="sec-head"><h2 id="h-topics">2 · Chọn chủ đề &amp; mức độ</h2><p>Mỗi lượt 10 câu. Số liệu được sinh ngẫu nhiên mỗi lần mở — làm lại không trùng đề cũ.</p></div>
+    <div class="levels" role="group" aria-label="Mức độ">
+      <button class="level-btn" data-level="0" aria-pressed="true">🌱 Cơ bản</button>
+      <button class="level-btn" data-level="1" aria-pressed="false">🌿 Khá</button>
+      <button class="level-btn" data-level="2" aria-pressed="false">🌳 Nâng cao</button>
+    </div>
+    <div class="topics" id="topics"></div>
+  </section>
+
+  <!-- Làm bài -->
+  <section class="block hidden" id="quizSec" aria-labelledby="h-quiz">
+    <div class="card">
+      <div class="quiz-head">
+        <strong class="baloo" id="quizTitle" style="font-size:1.15rem">Luyện tập</strong>
+        <div class="qprog" aria-hidden="true"><i id="qBar" style="width:0%"></i></div>
+        <strong id="qCount">Câu 1/10</strong>
+      </div>
+      <div class="qtext" id="qText"></div>
+      <div class="qfig" id="qFig"></div>
+      <div id="qAnswerZone"></div>
+
+      <div class="hw">
+        <div class="hw-tools">
+          <span class="lbl">🖊️ Ô viết lời giải (S Pen / chuột / ngón tay):</span>
+          <button class="tool-btn" id="hwToggle" aria-expanded="false">Mở ô viết</button>
+        </div>
+        <div id="hwZone" class="hidden">
+          <div class="hw-tools" id="qPadTools"></div>
+          <canvas class="pad" id="qPad" width="900" height="330" aria-label="Ô viết tay cho câu hiện tại"></canvas>
+          <p class="hw-note">Bài viết tay được lưu kèm từng câu trong lượt này — bố mẹ mở mục Góc phụ huynh ở dưới để xem lại và soát bước tính của con.</p>
+        </div>
+      </div>
+
+      <div class="feedback" id="qFeedback" role="status"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-green hidden" id="btnNext">Câu tiếp theo →</button>
+        <button class="btn btn-blue hidden" id="btnSimilar">↻ Làm câu tương tự</button>
+        <button class="btn btn-line" id="btnQuit">Dừng lượt này</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kết quả -->
+  <section class="block hidden" id="resultSec" aria-labelledby="h-result">
+    <div class="card center">
+      <div style="font-size:3rem" aria-hidden="true">🏆</div>
+      <h2 id="h-result" style="margin:6px 0">Kết quả lượt làm</h2>
+      <div class="score-big" id="resultScore">0/10</div>
+      <p id="resultMsg" style="font-weight:700;color:var(--muted)"></p>
+      <p style="font-weight:800">⭐ Sao nhận được lượt này: <span id="resultStars">0</span></p>
+      <div class="quiz-actions" style="justify-content:center">
+        <button class="btn btn-green" id="btnAgain">Làm lượt mới (số mới)</button>
+        <button class="btn btn-line" id="btnBackTopics">Về chọn chủ đề</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ôn câu sai -->
+  <section class="block" aria-labelledby="h-wrong">
+    <div class="sec-head"><h2 id="h-wrong">Ôn câu đã sai</h2><p id="wrongInfo">Câu sai sẽ nằm ở đây để con làm lại đến khi đúng.</p></div>
+    <div class="rows" id="wrongList"><div class="empty">Chưa có câu sai nào. Làm một lượt ở trên nhé!</div></div>
+    <div style="margin-top:10px"><button class="btn btn-blue hidden" id="btnReviewWrong">Làm lại các câu sai</button></div>
+  </section>
+
+  <!-- Đề thi & ôn tập học kì -->
+  <section class="block" aria-labelledby="h-exam">
+    <div class="sec-head"><h2 id="h-exam">Đề thi &amp; Ôn tập học kì</h2><p>Đề thử 15 câu trộn các chủ đề của lớp đang chọn, chấm điểm và cộng sao như lượt thường.</p></div>
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-top:0">📝 Đề thi thử tự sinh</h3>
+        <p style="color:var(--muted);font-weight:600">Mỗi lần bấm là một đề mới hoàn toàn — số liệu sinh ngẫu nhiên, không lặp lại đề lần trước.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-green" id="btnExam1">Đề Học kì 1 — Lớp <span class="examGrade">3</span></button>
+          <button class="btn btn-blue" id="btnExam2">Đề Học kì 2 — Lớp <span class="examGrade">3</span></button>
+        </div>
+        <p style="color:var(--muted);font-weight:600;margin-bottom:0">Mẹo: cho con làm đề trong khoảng 40 phút, không xem giải thích giữa chừng để giống thi thật.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">✅ Checklist ôn tập — Lớp <span class="examGrade">3</span></h3>
+        <ul class="check-list" id="checkList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vở viết tay -->
+  <section class="block" aria-labelledby="h-notebook">
+    <div class="sec-head"><h2 id="h-notebook">Vở viết tay của con</h2><p>Viết tự do bằng S Pen, lưu lại để bố mẹ kiểm tra.</p></div>
+    <div class="card">
+      <div class="hw-tools" id="nbTools"></div>
+      <canvas class="pad tall" id="nbPad" width="900" height="430" aria-label="Vở viết tay tự do"></canvas>
+      <div class="quiz-actions">
+        <button class="btn btn-green" id="btnSaveNb">💾 Lưu trang viết này</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Góc phụ huynh -->
+  <section class="block" aria-labelledby="h-parent">
+    <div class="sec-head"><h2 id="h-parent">Góc phụ huynh</h2><p>Tỉ lệ đúng theo từng mảng kiến thức và bài viết tay chờ kiểm tra (lưu trong phiên mở app này).</p></div>
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-top:0">📊 Mức thành thạo theo chủ đề</h3>
+        <div class="rows" id="reportList"><div class="empty">Chưa có dữ liệu — con chưa làm lượt nào trong phiên này.</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">🖊️ Bài viết tay chờ kiểm tra (<span id="pendingCount">0</span>)</h3>
+        <div class="gallery" id="hwGallery"><div class="empty" style="grid-column:1/-1">Chưa có bài viết tay nào được lưu.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PWA / GitHub Pages -->
+  <section class="block" id="pwa" aria-labelledby="h-pwa">
+    <div class="sec-head"><h2 id="h-pwa">Đưa app ra màn hình chính (PWA + GitHub Pages)</h2></div>
+    <div class="card faq" style="margin-bottom:14px">
+      <div>
+        <div class="q">❓ Xuất PWA rồi up lên GitHub lấy link thì lưu về màn hình chính được không?</div>
+        <div class="a">Được. Đây chính là bản tĩnh đó: chỉ gồm file HTML + manifest + service worker, không cần máy chủ. Đăng lên GitHub Pages, mở link bằng Chrome (Android) hoặc Safari (iPhone), chọn “Thêm vào màn hình chính” là có biểu tượng riêng, mở toàn màn hình và học được cả khi không có mạng.</div>
+      </div>
+      <div>
+        <div class="q">❓ Dữ liệu bài tập có được cập nhật hay thay đổi ngẫu nhiên không?</div>
+        <div class="a">Bài tập <b>thay đổi ngẫu nhiên thật</b>: bộ sinh bài chạy ngay trên máy bằng JavaScript — mỗi lượt mở là số liệu mới trong đúng phạm vi của lớp, không cần mạng, không cần ai cập nhật đề. Còn khi muốn <b>thêm dạng bài mới hoặc sửa nội dung</b>, chỉ cần sửa file rồi đẩy (push) lên GitHub; lần mở app sau đó, service worker sẽ tự tải bản mới về. Sao và tiến trình của bản tĩnh được giữ ngay trên thiết bị của con trong phiên học đang mở — không gửi lên mạng, không đồng bộ giữa các máy, và khi đóng hẳn app thì phiên mới bắt đầu lại từ đầu; bản đầy đủ trên Muse vẫn là nơi lưu trữ lâu dài. Riêng bài tập thì luôn mới vì được sinh ngay trên máy ở mỗi lượt.</div>
+      </div>
+      <div>
+        <div class="q">❓ Link GitHub Pages có riêng tư không?</div>
+        <div class="a">Link là công khai — ai có link cũng mở được app luyện tập. Nhưng bài làm, sao và bài viết tay của con chỉ nằm trên thiết bị của con, không đi theo link và không lộ ra ngoài.</div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-top:0">🚀 Các bước đưa lên GitHub Pages</h3>
+        <ol class="steps">
+          <li><span>Tạo một kho (repository) mới trên GitHub, ví dụ đặt tên <b>hoc-toan</b>.</span></li>
+          <li><span>Lưu trang này thành file <b>index.html</b> (chính là file của bản PWA này) và tải các file phụ ở cột bên phải: <b>manifest.webmanifest</b>, <b>sw.js</b> và 3 file icon PNG (<b>apple-touch-icon.png</b>, <b>icon-192.png</b>, <b>icon-512.png</b>), để cả 6 file cùng một thư mục.</span></li>
+          <li><span>Tải (upload) cả 6 file lên kho vừa tạo, bấm Commit.</span></li>
+          <li><span>Vào <b>Settings → Pages</b>, mục Source chọn <b>Deploy from a branch</b>, nhánh <b>main</b>, thư mục <b>/ (root)</b>, rồi Save.</span></li>
+          <li><span>Chờ khoảng 1 phút, GitHub cho link dạng <b>https://ten-cua-ban.github.io/hoc-toan/</b> — đó là link app.</span></li>
+          <li><span>Trên máy của con: mở link bằng Chrome → menu ⋮ → <b>“Cài đặt ứng dụng” / “Thêm vào màn hình chính”</b>. Trên iPhone: mở bằng Safari → nút Chia sẻ → <b>“Thêm vào Màn hình chính”</b>.</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">📦 File phụ cho GitHub Pages</h3>
+        <p style="color:var(--muted);font-weight:600">Hai file này biến trang web thành PWA cài đặt được. Tải xuống và để cùng thư mục với index.html.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-green" id="dlManifest">⬇ manifest.webmanifest</button>
+          <button class="btn btn-blue" id="dlSw">⬇ sw.js (service worker)</button>
+        </div>
+        <details class="codebox">
+          <summary>Xem nội dung manifest.webmanifest</summary>
+          <pre class="code" id="manifestCode"></pre>
+        </details>
+        <details class="codebox" style="margin-top:10px">
+          <summary>Xem nội dung sw.js</summary>
+          <pre class="code" id="swCode"></pre>
+        </details>
+        <p style="color:var(--muted);font-weight:600">Lưu ý nhỏ: biểu tượng khi cài ra màn hình chính lấy từ icon nhúng sẵn trong file này; muốn icon đẹp hơn nữa, chỉ cần thêm 2 file ảnh icon-192.png và icon-512.png vào kho và khai báo trong manifest.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Học Toán Lớp 1–5 · Bản PWA tĩnh — bài tập tự sinh theo chương trình GDPT 2018, nội dung tự biên soạn, không sao chép từ bất kỳ trang học toán nào.<br/>
+    Tiến trình trong bản tĩnh này được giữ trong phiên đang mở; bản chính trên Muse lưu trữ lâu dài và đồng bộ cho phụ huynh kiểm tra.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Helpers ================= */
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[ri(0,arr.length-1)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=ri(0,i);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){return n.toLocaleString("vi-VN");}
+function gcd(a,b){while(b){var t=a%b;a=b;b=t;}return a;}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2600);}
+
+/* ================= State (in-memory, per session) ================= */
+var state={grade:3,level:0,stars:0,streak:0,done:0,topicStats:{},wrong:[],hwPages:[],quiz:null,checked:{}};
+
+/* ================= Question generators =================
+   Mỗi hàm trả về {text, answer, choices?|fill:true, explain, fig?} */
+function mc(ans,distractors){
+  var set=[ans];distractors.forEach(function(d){if(set.indexOf(d)<0&&d!==ans)set.push(d);});
+  while(set.length<4){var d=ans+ri(-3,3);if(set.indexOf(d)<0)set.push(d);}
+  return shuffle(set.slice(0,4));
+}
+function arith(op,a,b,lv){
+  var ans,txt,ex;
+  if(op==="+"){ans=a+b;txt=fmt(a)+" + "+fmt(b)+" = ?";ex="Đặt tính theo cột: cộng lần lượt từ hàng đơn vị.\n"+fmt(a)+" + "+fmt(b)+" = "+fmt(ans)+".";}
+  if(op==="-"){if(b>a){var t=a;a=b;b=t;}ans=a-b;txt=fmt(a)+" − "+fmt(b)+" = ?";ex="Trừ lần lượt từ hàng đơn vị, nhớ mượn khi không đủ trừ.\n"+fmt(a)+" − "+fmt(b)+" = "+fmt(ans)+".";}
+  if(op==="x"){ans=a*b;txt=fmt(a)+" × "+fmt(b)+" = ?";ex="Nhẩm bảng nhân: "+a+" × "+b+" = "+fmt(ans)+".";}
+  if(op===":"){ans=a;a=ans*b;txt=fmt(a)+" : "+fmt(b)+" = ?";ex="Vì "+b+" × "+ans+" = "+fmt(a)+" nên "+fmt(a)+" : "+fmt(b)+" = "+ans+".";}
+  var ch=mc(ans,[ans+1,ans-1,ans+10,ans-10,ans+2]);
+  return {text:txt,answer:ans,choices:ch,explain:ex};
+}
+function wordProblem(lv,grade){
+  var names=["Lan","Minh","Hoa","Tuấn","An","Bé Na","Bạn Hùng","Cô Mai"];
+  var items=[["quyển vở","mua thêm",12000],["cái kẹo","được cho thêm",3000],["viên bi","thắng thêm",9000],["quả cam","hái thêm",15000],["cái bút","mua thêm",8000],["bông hoa","hái thêm",6000]];
+  var it=pick(items),n=pick(names);
+  var max=[100,1000,100000,1000000,1000000][grade-1]*(lv===2?1:lv===1?0.4:0.12);
+  max=Math.max(30,Math.floor(max));
+  var a=ri(10,max),b=ri(5,Math.max(6,Math.floor(max/2)));
+  if(lv===2){ // 2 bước
+    var c=ri(2,9);
+    var ans=(a+b)*1; var total=a+b;
+    return {text:n+" có "+fmt(a)+" "+it[0]+". "+n+" "+it[1]+" "+fmt(b)+" "+it[0]+" nữa. Sau đó "+n+" chia đều số "+it[0]+" đó vào "+c+" hộp. Mỗi hộp có bao nhiêu "+it[0]+"?",
+      answer:Math.floor(total/c)===total/c?total/c:null, fill:true,
+      _ans:(total/c), choices:null,
+      explain:"Bước 1: Tổng số "+it[0]+" là "+fmt(a)+" + "+fmt(b)+" = "+fmt(total)+".\nBước 2: Mỗi hộp có "+fmt(total)+" : "+c+" = "+(total/c)+" ("+((total%c)?"dư "+(total%c):"vừa đủ")+").",
+      _needExact:false, _displayAns:(total/c)};
+  }
+  var ans=a+b;
+  return {text:n+" có "+fmt(a)+" "+it[0]+". "+n+" "+it[1]+" "+fmt(b)+" "+it[0]+" nữa. Hỏi "+n+" có tất cả bao nhiêu "+it[0]+"?",
+    answer:ans,choices:mc(ans,[ans+100,ans-100,ans+10,ans-1]),explain:"Cộng hai lần lại: "+fmt(a)+" + "+fmt(b)+" = "+fmt(ans)+" "+it[0]+"."};
+}
+function findError(lv){
+  var a=ri(12,60),b=ri(3,9),wrong=a*b+pick([-b,b,10,-10,a]);
+  var ans=a*b;
+  return {text:"Bạn An làm bài: "+a+" × "+b+" = "+fmt(wrong)+". Bài làm của An đúng hay sai? Nếu sai, kết quả đúng là bao nhiêu?",
+    answer:ans,fill:true,explain:"An làm "+(wrong===ans?"đúng":"SAI")+". Tính lại: "+a+" × "+b+" = "+fmt(ans)+". Lỗi thường gặp: nhân nhầm sang bảng nhân bên cạnh hoặc quên cộng phần nhớ."};
+}
+function fractionQ(lv,grade){
+  var d=pick([2,3,4,5,6,8]),n=ri(1,d-1);
+  var filled="";
+  for(var i=0;i<d;i++){filled+='<span style="display:inline-block;width:38px;height:38px;margin:2px;border:2px solid #0284c7;border-radius:8px;background:'+(i<n?"#38bdf8":"#ffffff")+'"></span>';}
+  var ans=n+"/"+d;
+  var ch=shuffle([ans,(d-n)+"/"+d,n+"/"+(d+1),(n+1)+"/"+d]);
+  return {text:"Hình dưới đây được chia thành các phần bằng nhau, một số phần đã tô màu. Phần tô màu là bao nhiêu của hình?",fig:filled,answer:ans,choices:ch.map(function(x){return x;}),_strChoices:true,
+    explain:"Hình có "+d+" phần bằng nhau, tô màu "+n+" phần nên phần tô màu là "+n+"/"+d+" của hình."};
+}
+function measureQ(lv,grade){
+  var kinds=[
+    {t:function(){var m=ri(2,9);return {q:m+" m = ? cm",a:m*100,e:"1 m = 100 cm, nên "+m+" m = "+(m*100)+" cm."};}},
+    {t:function(){var kg=ri(2,9);return {q:kg+" kg = ? g",a:kg*1000,e:"1 kg = 1000 g, nên "+kg+" kg = "+fmt(kg*1000)+" g."};}},
+    {t:function(){var h=ri(2,11);return {q:h+" giờ = ? phút",a:h*60,e:"1 giờ = 60 phút, nên "+h+" giờ = "+(h*60)+" phút."};}},
+    {t:function(){var cm=ri(20,90);return {q:cm+" cm = ? mm",a:cm*10,e:"1 cm = 10 mm, nên "+cm+" cm = "+(cm*10)+" mm."};}}
+  ];
+  var k=pick(kinds).t();
+  return {text:k.q,answer:k.a,choices:mc(k.a,[k.a+10,k.a-10,k.a*2,Math.floor(k.a/2)]),explain:k.e};
+}
+function geometryQ(lv,grade){
+  var type=ri(0,2);
+  if(type===0){var a=ri(3,15+lv*10),b=ri(3,12+lv*8);
+    return {text:"Hình chữ nhật có chiều dài "+a+" cm, chiều rộng "+b+" cm. Chu vi hình chữ nhật là bao nhiêu cm?",answer:(a+b)*2,fill:true,
+      explain:"Chu vi hình chữ nhật = (dài + rộng) × 2 = ("+a+" + "+b+") × 2 = "+((a+b)*2)+" cm."};}
+  if(type===1){var a=ri(3,14+lv*8);
+    return {text:"Hình vuông có cạnh "+a+" cm. Chu vi hình vuông là bao nhiêu cm?",answer:a*4,choices:mc(a*4,[a*2,a*a,a+4]),
+      explain:"Chu vi hình vuông = cạnh × 4 = "+a+" × 4 = "+(a*4)+" cm."};}
+  var a2=ri(3,12),b2=ri(3,10);
+  return {text:"Hình chữ nhật có chiều dài "+a2+" cm, chiều rộng "+b2+" cm. Diện tích hình chữ nhật là bao nhiêu cm²?",answer:a2*b2,fill:true,
+    explain:"Diện tích hình chữ nhật = dài × rộng = "+a2+" × "+b2+" = "+(a2*b2)+" cm²."};
+}
+function compareQ(lv,grade){
+  var max=[100,1000,100000,10000000,100000000][grade-1];
+  var a=ri(10,max),b=a+pick([-10,-5,-1,1,5,10,100,-100]);
+  if(b<0)b=a+3;
+  var ans=a>b?">":(a<b?"<":"=");
+  return {text:"Điền dấu thích hợp: "+fmt(a)+" … "+fmt(b),answer:ans,choices:[">","<","="],_strChoices:true,
+    explain:"So sánh từ hàng cao nhất: "+fmt(a)+" "+ans+" "+fmt(b)+"."};
+}
+function decimalQ(lv){
+  var a=ri(11,99)/10,b=ri(11,99)/10;var ans=Math.round((a+b)*10)/10;
+  var s=function(x){return (""+x).replace(".",",");};
+  return {text:s(a)+" + "+s(b)+" = ? (viết đáp án dạng số thập phân, dùng dấu chấm, ví dụ 4.5)",answer:ans,fill:true,_float:true,
+    explain:"Cộng như số tự nhiên rồi đặt dấu phẩy thẳng cột: "+s(a)+" + "+s(b)+" = "+s(ans)+"."};
+}
+function percentQ(lv){
+  var base=pick([100,200,400,500,1000]),p=pick([10,20,25,50,5]);
+  var ans=base*p/100;
+  return {text:p+"% của "+fmt(base)+" là bao nhiêu?",answer:ans,choices:mc(ans,[ans+10,ans-5,base-p,ans*2]),
+    explain:"Lấy "+fmt(base)+" × "+p+" : 100 = "+fmt(ans)+"."};
+}
+function avgQ(lv){
+  var n=pick([3,4,5]),nums=[],s=0,target=ri(8,30);
+  for(var i=0;i<n-1;i++){var v=ri(3,40);nums.push(v);s+=v;}
+  var last=n*target-s;if(last<1){last=target;nums[n-2]+= (n*target-s)-target;}
+  s=0;nums.forEach(function(v){s+=v;});var ans=s/n;
+  return {text:"Trung bình cộng của các số "+nums.join(", ")+" và "+last+" là bao nhiêu?",answer:ans,fill:true,
+    explain:"Tổng các số là "+fmt(s+last)+". Có "+n+" số nên trung bình cộng = "+fmt(s+last)+" : "+n+" = "+ans+"."};
+}
+function speedQ(lv){
+  var v=pick([30,40,50,60,80]),t=ri(2,6),s=v*t;
+  if(ri(0,1)===0)return {text:"Một ô tô đi với vận tốc "+v+" km/giờ trong "+t+" giờ. Quãng đường ô tô đi được là bao nhiêu km?",answer:s,fill:true,
+    explain:"Quãng đường = vận tốc × thời gian = "+v+" × "+t+" = "+s+" km."};
+  return {text:"Một người đi quãng đường "+s+" km trong "+t+" giờ. Vận tốc của người đó là bao nhiêu km/giờ?",answer:v,fill:true,
+    explain:"Vận tốc = quãng đường : thời gian = "+s+" : "+t+" = "+v+" km/giờ."};
+}
+function volumeQ(lv){
+  var a=ri(2,9),b=ri(2,9),c=ri(2,9);
+  return {text:"Hình hộp chữ nhật có chiều dài "+a+" cm, chiều rộng "+b+" cm, chiều cao "+c+" cm. Thể tích là bao nhiêu cm³?",answer:a*b*c,fill:true,
+    explain:"Thể tích = dài × rộng × cao = "+a+" × "+b+" × "+c+" = "+(a*b*c)+" cm³."};
+}
+function moneyQ(lv){
+  var price=pick([2000,5000,10000,20000]),n=ri(2,6),pay=pick([50000,100000]);
+  var total=price*n,back=pay-total;
+  return {text:"Một quyển vở giá "+fmt(price)+" đồng. Mua "+n+" quyển hết bao nhiêu tiền? Nếu đưa tờ "+fmt(pay)+" đồng thì được trả lại bao nhiêu?",answer:back,fill:true,
+    explain:"Tiền mua vở: "+fmt(price)+" × "+n+" = "+fmt(total)+" đồng.\nTiền trả lại: "+fmt(pay)+" − "+fmt(total)+" = "+fmt(back)+" đồng."};
+}
+function clockQ(lv){
+  var h=ri(1,12),m=pick([0,15,30,45,5,10,20,40,50]);
+  var ans=h+" giờ "+(m===0?"đúng":m+" phút");
+  var opts=shuffle([ans,((h%12)+1)+" giờ "+m+" phút",h+" giờ "+((m+15)%60)+" phút",(h===1?12:h-1)+" giờ "+m+" phút"]);
+  return {text:"Đồng hồ chỉ "+h+" giờ "+(m===0?"đúng":m+" phút")+". Cách đọc nào đúng?",answer:ans,choices:opts,_strChoices:true,
+    explain:"Kim ngắn chỉ qua số "+h+", kim dài chỉ "+m+" phút nên đồng hồ chỉ "+ans+"." };
+}
+
+/* Topic registry: [id, icon, name, desc, generator(grade, level)] */
+var TOPICS={
+ 1:[
+  ["so100","🔢","Số đến 100","Đọc, viết, cấu tạo số",function(g,l){return arith(pick(["+","-"]),ri(10,40+l*25),ri(5,30+l*20),l);}],
+  ["congtru1","➕","Cộng trừ không nhớ","Trong phạm vi 100",function(g,l){return arith(pick(["+","-"]),ri(15,50+l*20),ri(5,40),l);}],
+  ["sosanh1","⚖️","So sánh số","Lớn hơn, bé hơn, bằng",function(g,l){return compareQ(l,1);}],
+  ["hinhkhoi","🧊","Hình khối","Khối lập phương, hộp chữ nhật",function(g,l){var q=[["Một khối hộp chữ nhật có mấy mặt?",6],["Một khối lập phương có mấy đỉnh?",8],["Một khối cầu có mấy mặt phẳng?",0]];var it=pick(q);return {text:it[0],answer:it[1],choices:mc(it[1],[4,6,8,12,0]),explain:"Đếm trực tiếp trên mô hình: đáp án là "+it[1]+"."};}],
+  ["dodai1","📏","Đo độ dài","Xăng-ti-mét",function(g,l){return measureQ(l,1);}]
+ ],
+ 2:[
+  ["so1000","🔢","Số đến 1.000","Hàng trăm, chục, đơn vị",function(g,l){return arith(pick(["+","-"]),ri(100,400+l*250),ri(50,300),l);}],
+  ["congtru2","➕","Cộng trừ có nhớ","Trong phạm vi 1.000",function(g,l){return arith(pick(["+","-"]),ri(120,500+l*200),ri(80,400),l);}],
+  ["nhanchia2","✖️","Nhân chia 2–5","Bảng nhân, chia 2,3,4,5",function(g,l){var b=pick([2,3,4,5]);return arith(pick(["x",":"]),b,ri(2,9),l);}],
+  ["thoigian2","🕐","Thời gian & tiền","Xem giờ, tiền Việt Nam",function(g,l){return ri(0,1)?clockQ(l):moneyQ(l);}],
+  ["hinhhoc2","📐","Hình học phẳng","Đoạn thẳng, đường gấp khúc",function(g,l){return geometryQ(l,2);}]
+ ],
+ 3:[
+  ["congtru3","➕","Cộng trừ","Đến 100.000",function(g,l){return arith(pick(["+","-"]),ri(1000,20000+l*30000),ri(500,15000+l*20000),l);}],
+  ["nhanchia3","✖️","Nhân chia","Bảng nhân chia & số lớn",function(g,l){if(l===0)return arith(pick(["x",":"]),ri(2,9),ri(2,9),l);var b=ri(2,9);return arith(pick(["x",":"]),ri(12,99+l*300),b,l);}],
+  ["phanso3","🍕","Phân số đơn giản","Đọc phân số qua hình tô màu",function(g,l){return fractionQ(l,3);}],
+  ["doluong3","⚖️","Đo lường","Độ dài, khối lượng, thời gian",function(g,l){return measureQ(l,3);}],
+  ["hinhhoc3","📐","Hình học & chu vi","Chu vi, diện tích cơ bản",function(g,l){return geometryQ(l,3);}],
+  ["loivan3","📖","Toán có lời văn","1–2 bước tính",function(g,l){return l===2&&ri(0,1)?wordProblem(l,3):(ri(0,2)===0?findError(l):wordProblem(l,3));}]
+ ],
+ 4:[
+  ["solon4","🔢","Số lớn & hàng, lớp","Đến hàng triệu",function(g,l){return arith(pick(["+","-"]),ri(10000,300000+l*300000),ri(5000,200000),l);}],
+  ["phanso4","🍕","Phân số","So sánh, cộng trừ phân số",function(g,l){if(ri(0,1))return fractionQ(l,4);var d=pick([3,4,5,6]),a=ri(1,d-1),b=ri(1,d-1);var n=a+b;var ans=n>=d?(n/d===Math.floor(n/d)?(""+(n/d)):n+"/"+d):n+"/"+d;return {text:a+"/"+d+" + "+b+"/"+d+" = ? (viết kết quả dạng a/b hoặc số tự nhiên)",answer:ans,fill:true,_strAns:true,explain:"Cùng mẫu số: cộng hai tử số, giữ nguyên mẫu: ("+a+" + "+b+")/"+d+" = "+n+"/"+d+(n>=d&&n%d===0?" = "+(n/d):"")+"."};}],
+  ["trungbinh4","📊","Trung bình cộng","Tìm số trung bình",function(g,l){return avgQ(l);}],
+  ["dientich4","🟩","Diện tích","Hình chữ nhật, hình vuông",function(g,l){return geometryQ(l,4);}],
+  ["goc4","📐","Góc & đường thẳng","Góc nhọn, tù, bẹt; song song",function(g,l){var q=[["Góc có số đo 90° gọi là góc gì?",["Góc vuông","Góc nhọn","Góc tù","Góc bẹt"],"Góc vuông"],["Góc nhỏ hơn 90° gọi là góc gì?",["Góc nhọn","Góc vuông","Góc tù","Góc bẹt"],"Góc nhọn"],["Hai đường thẳng không bao giờ cắt nhau gọi là hai đường thẳng…?",["Song song","Vuông góc","Cắt nhau","Trùng nhau"],"Song song"]];var it=pick(q);return {text:it[0],answer:it[2],choices:shuffle(it[1]),_strChoices:true,explain:"Đáp án đúng: "+it[2]+"."};}]
+ ],
+ 5:[
+  ["thapphan5","🔣","Số thập phân","Cộng trừ số thập phân",function(g,l){return decimalQ(l);}],
+  ["phantram5","💯","Tỉ số phần trăm","Tìm % của một số",function(g,l){return percentQ(l);}],
+  ["thetich5","🧊","Thể tích","Hình hộp chữ nhật, lập phương",function(g,l){return volumeQ(l);}],
+  ["vantoc5","🚗","Vận tốc – thời gian","Quãng đường, vận tốc",function(g,l){return speedQ(l);}],
+  ["dientich5","🟩","Diện tích hình","Tam giác, hình thang, hình tròn",function(g,l){if(ri(0,1)){var a=ri(4,20),h=ri(3,12);return {text:"Tam giác có đáy "+a+" cm, chiều cao "+h+" cm. Diện tích là bao nhiêu cm²?",answer:a*h/2,fill:true,_float:true,explain:"Diện tích tam giác = đáy × chiều cao : 2 = "+a+" × "+h+" : 2 = "+(a*h/2)+" cm²."};}return geometryQ(l,5);}]
+ ]
+};
+var GRADE_NAMES={1:"Lớp 1",2:"Lớp 2",3:"Lớp 3",4:"Lớp 4",5:"Lớp 5"};
+var GRADE_SUB={1:"Số đến 100",2:"Số đến 1.000",3:"Số đến 100.000",4:"Số lớn · Phân số",5:"Số thập phân · %"};
+
+/* ================= Handwriting pad ================= */
+function makePad(canvasId,toolsId,onSave){
+  var cv=document.getElementById(canvasId);
+  var ctx=cv.getContext("2d");
+  ctx.fillStyle="#fffdf5";ctx.fillRect(0,0,cv.width,cv.height);
+  var drawing=false,last=null,color="#1d4ed8",eraser=false,stack=[];
+  function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height,p:e.pressure&&e.pressure>0?e.pressure:0.5};}
+  cv.addEventListener("pointerdown",function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=pos(e);stack.push(ctx.getImageData(0,0,cv.width,cv.height));if(stack.length>25)stack.shift();});
+  cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);ctx.strokeStyle=eraser?"#fffdf5":color;ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=eraser?22:1.4+p.p*4.4;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+  function stop(){drawing=false;}
+  cv.addEventListener("pointerup",stop);cv.addEventListener("pointercancel",stop);
+  var tools=document.getElementById(toolsId);
+  if(tools){
+    tools.innerHTML="";
+    [["#1d4ed8","Xanh dương"],["#111827","Đen"],["#dc2626","Đỏ"]].forEach(function(c){
+      var b=document.createElement("button");b.className="swatch";b.style.background=c[0];b.title="Bút "+c[1];b.setAttribute("aria-label","Bút "+c[1]);
+      b.setAttribute("aria-pressed",c[0]===color?"true":"false");
+      b.addEventListener("click",function(){color=c[0];eraser=false;tools.querySelectorAll(".swatch").forEach(function(s){s.setAttribute("aria-pressed","false");});b.setAttribute("aria-pressed","true");var eb=tools.querySelector("[data-eraser]");if(eb)eb.setAttribute("aria-pressed","false");});
+      tools.appendChild(b);
+    });
+    var eb=document.createElement("button");eb.className="tool-btn";eb.textContent="🧽 Tẩy";eb.setAttribute("data-eraser","1");eb.setAttribute("aria-pressed","false");
+    eb.addEventListener("click",function(){eraser=!eraser;eb.setAttribute("aria-pressed",eraser?"true":"false");});
+    tools.appendChild(eb);
+    var ub=document.createElement("button");ub.className="tool-btn";ub.textContent="↩ Hoàn tác";
+    ub.addEventListener("click",function(){if(stack.length){ctx.putImageData(stack.pop(),0,0);}});
+    tools.appendChild(ub);
+    var cb=document.createElement("button");cb.className="tool-btn";cb.textContent="🗑 Xóa hết";
+    cb.addEventListener("click",function(){stack.push(ctx.getImageData(0,0,cv.width,cv.height));ctx.fillStyle="#fffdf5";ctx.fillRect(0,0,cv.width,cv.height);});
+    tools.appendChild(cb);
+  }
+  return {
+    clear:function(){ctx.fillStyle="#fffdf5";ctx.fillRect(0,0,cv.width,cv.height);stack=[];},
+    isBlank:function(){var d=ctx.getImageData(0,0,cv.width,cv.height).data;for(var i=0;i<d.length;i+=4){if(!(d[i]>248&&d[i+1]>245&&d[i+2]>235))return false;}return true;},
+    dataURL:function(){return cv.toDataURL("image/png");}
+  };
+}
+var qPad=null,nbPad=null;
+
+/* ================= Rendering: grades & topics ================= */
+var gradesEl=document.getElementById("grades");
+[1,2,3,4,5].forEach(function(g){
+  var b=document.createElement("button");
+  b.className="grade-btn g"+g;b.innerHTML="Lớp "+g+"<small>"+GRADE_SUB[g]+"</small>";
+  b.setAttribute("aria-pressed",g===state.grade?"true":"false");
+  b.addEventListener("click",function(){state.grade=g;renderGrades();renderTopics();renderChecklist();
+    document.getElementById("dailyGrade").textContent=g;
+    document.querySelectorAll(".examGrade").forEach(function(s){s.textContent=g;});
+    toast("Đã chọn "+GRADE_NAMES[g]);});
+  gradesEl.appendChild(b);
+});
+function renderGrades(){gradesEl.querySelectorAll(".grade-btn").forEach(function(b,i){b.setAttribute("aria-pressed",(i+1)===state.grade?"true":"false");});}
+document.querySelectorAll(".level-btn").forEach(function(b){
+  b.addEventListener("click",function(){state.level=parseInt(b.getAttribute("data-level"),10);
+    document.querySelectorAll(".level-btn").forEach(function(x){x.setAttribute("aria-pressed","false");});
+    b.setAttribute("aria-pressed","true");renderTopics();});
+});
+function topicStats(id){return state.topicStats[state.grade+":"+id]||{done:0,right:0};}
+function renderTopics(){
+  var el=document.getElementById("topics");el.innerHTML="";
+  TOPICS[state.grade].forEach(function(t){
+    var st=topicStats(t[0]);
+    var pct=st.done?Math.round(st.right/st.done*100):0;
+    var b=document.createElement("button");b.className="topic";
+    b.innerHTML='<span class="ic" aria-hidden="true">'+t[1]+'</span><span class="t">'+t[2]+'</span><span class="d">'+t[3]+'</span>'+
+      '<span class="bar"><i style="width:'+pct+'%"></i></span><span class="meta">'+(st.done?("Đã làm "+st.done+" câu · đúng "+pct+"%"):"Chưa làm — bấm để bắt đầu")+'</span>';
+    b.addEventListener("click",function(){startQuiz({type:"topic",topicId:t[0],title:t[2]+" · "+GRADE_NAMES[state.grade],count:10});});
+    el.appendChild(b);
+  });
+}
+function renderChecklist(){
+  var el=document.getElementById("checkList");el.innerHTML="";
+  TOPICS[state.grade].forEach(function(t){
+    var st=topicStats(t[0]);var done=st.done>=10&&st.right/st.done>=0.7;
+    var li=document.createElement("li");if(done)li.className="done";
+    li.innerHTML='<span class="box" aria-hidden="true"></span><span style="flex:1">'+t[2]+(st.done?' <small style="color:var(--muted)">('+st.done+' câu, đúng '+Math.round(st.right/st.done*100)+'%)</small>':'')+'</span>';
+    var b=document.createElement("button");b.className="tool-btn";b.textContent="Ôn ngay";
+    b.addEventListener("click",function(){startQuiz({type:"topic",topicId:t[0],title:"Ôn tập: "+t[2],count:10});window.scrollTo({top:document.getElementById("quizSec").offsetTop-10,behavior:"smooth"});});
+    li.appendChild(b);el.appendChild(li);
+  });
+}
+
+/* ================= Quiz engine ================= */
+function genQuestion(topicId){
+  var list=TOPICS[state.grade];var t=null;
+  for(var i=0;i<list.length;i++)if(list[i][0]===topicId)t=list[i];
+  if(!t)t=list[0];
+  var q=t[4](state.grade,state.level);
+  q.topicId=t[0];q.topicName=t[2];
+  if(q._displayAns!==undefined){q.answer=q._displayAns;}
+  return q;
+}
+function genMixed(count,semester){
+  var list=TOPICS[state.grade];var qs=[];
+  for(var i=0;i<count;i++){var t=list[i%list.length];var q=t[4](state.grade,ri(0,2));q.topicId=t[0];q.topicName=t[2];if(q._displayAns!==undefined)q.answer=q._displayAns;qs.push(q);}
+  return shuffle(qs);
+}
+function startQuiz(cfg){
+  var qs=[];
+  if(cfg.type==="topic"){for(var i=0;i<cfg.count;i++)qs.push(genQuestion(cfg.topicId));}
+  else if(cfg.type==="exam"){qs=genMixed(cfg.count);}
+  else if(cfg.type==="wrong"){qs=cfg.questions;}
+  else if(cfg.type==="daily"){qs=[cfg.question];}
+  state.quiz={cfg:cfg,qs:qs,idx:0,right:0,answered:false,hw:{}};
+  document.getElementById("resultSec").classList.add("hidden");
+  document.getElementById("quizSec").classList.remove("hidden");
+  document.getElementById("quizTitle").textContent=cfg.title;
+  showQuestion();
+  document.getElementById("quizSec").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function currentQ(){return state.quiz.qs[state.quiz.idx];}
+function showQuestion(){
+  var qz=state.quiz,q=qz.qs[qz.idx];qz.answered=false;
+  document.getElementById("qCount").textContent="Câu "+(qz.idx+1)+"/"+qz.qs.length;
+  document.getElementById("qBar").style.width=Math.round(qz.idx/qz.qs.length*100)+"%";
+  document.getElementById("qText").textContent=q.text;
+  document.getElementById("qFig").innerHTML=q.fig||"";
+  var fb=document.getElementById("qFeedback");fb.className="feedback";fb.innerHTML="";
+  document.getElementById("btnNext").classList.add("hidden");
+  document.getElementById("btnSimilar").classList.add("hidden");
+  var zone=document.getElementById("qAnswerZone");zone.innerHTML="";
+  if(q.choices){
+    var wrap=document.createElement("div");wrap.className="choices";
+    q.choices.forEach(function(c){
+      var b=document.createElement("button");b.className="choice";b.textContent=(typeof c==="number")?fmt(c):c;
+      b.addEventListener("click",function(){answer(String(c),b);});
+      wrap.appendChild(b);
+    });
+    zone.appendChild(wrap);
+  }else{
+    var row=document.createElement("div");row.className="fillrow";
+    var inp=document.createElement("input");inp.type="text";inp.inputMode="decimal";inp.placeholder="Nhập đáp án…";inp.setAttribute("aria-label","Nhập đáp án");
+    var btn=document.createElement("button");btn.className="btn btn-green";btn.textContent="Kiểm tra";
+    btn.addEventListener("click",function(){answer(inp.value.trim(),null);});
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")answer(inp.value.trim(),null);});
+    row.appendChild(inp);row.appendChild(btn);zone.appendChild(row);
+  }
+  if(qPad)qPad.clear();
+  document.getElementById("hwZone").classList.add("hidden");
+  document.getElementById("hwToggle").textContent="Mở ô viết";
+  document.getElementById("hwToggle").setAttribute("aria-expanded","false");
+}
+function normVal(q,v){
+  if(q._strChoices||q._strAns)return String(v).replace(/\s+/g,"");
+  var n=parseFloat(String(v).replace(",","."));
+  return isNaN(n)?String(v):n;
+}
+function answer(val,btnEl){
+  var qz=state.quiz;if(!qz||qz.answered)return;
+  var q=currentQ();
+  var ok=normVal(q,val)===normVal(q,q.answer);
+  if(q._float)ok=Math.abs(parseFloat(val)-parseFloat(q.answer))<0.001;
+  qz.answered=true;state.done++;
+  var key=state.grade+":"+q.topicId;
+  if(!state.topicStats[key])state.topicStats[key]={done:0,right:0,name:q.topicName};
+  state.topicStats[key].done++;
+  if(ok){qz.right++;state.topicStats[key].right++;}
+  var zone=document.getElementById("qAnswerZone");
+  zone.querySelectorAll(".choice").forEach(function(b){
+    b.disabled=true;
+    if(normVal(q,b.textContent.replace(/\./g,""))===normVal(q,q.answer)||b.textContent===String(q.answer)||b.textContent===fmt(q.answer))b.classList.add("right");
+  });
+  if(btnEl&&!ok)btnEl.classList.add("wrong");
+  if(qPad&&!qPad.isBlank()){qz.hw[qz.idx]=qPad.dataURL();}
+  var fb=document.getElementById("qFeedback");
+  fb.className="feedback show "+(ok?"ok":"no");
+  fb.innerHTML=(ok?"🎉 Đúng rồi! Con làm tốt lắm.":"💪 Chưa đúng — đáp án đúng là <b>"+(typeof q.answer==="number"?fmt(q.answer):q.answer)+"</b>. Xem cách làm nhé:")+
+    '<div class="explain">'+q.explain+'</div>';
+  if(!ok){
+    state.wrong.push({grade:state.grade,topicId:q.topicId,topicName:q.topicName,text:q.text,answer:q.answer,explain:q.explain,choices:q.choices||null,_strChoices:q._strChoices||false,fig:q.fig||null});
+    document.getElementById("btnSimilar").classList.remove("hidden");
+  }
+  var isLast=qz.idx>=qz.qs.length-1;
+  var nb=document.getElementById("btnNext");nb.textContent=isLast?"Xem kết quả 🏁":"Câu tiếp theo →";nb.classList.remove("hidden");
+  updateChips();renderWrong();renderReport();
+}
+document.getElementById("btnNext").addEventListener("click",function(){
+  var qz=state.quiz;if(!qz)return;
+  if(qz.idx>=qz.qs.length-1){finishQuiz();}else{qz.idx++;showQuestion();}
+});
+document.getElementById("btnSimilar").addEventListener("click",function(){
+  var q=currentQ();var nq=genQuestion(q.topicId);nq.topicId=q.topicId;nq.topicName=q.topicName;
+  state.quiz.qs.splice(state.quiz.idx+1,0,nq);state.quiz.idx++;showQuestion();toast("Đây là câu tương tự — thử lại nhé!");
+});
+document.getElementById("btnQuit").addEventListener("click",function(){
+  document.getElementById("quizSec").classList.add("hidden");state.quiz=null;toast("Đã dừng lượt. Bấm một chủ đề để làm lượt mới.");
+});
+function finishQuiz(){
+  var qz=state.quiz;var stars=qz.right;
+  state.stars+=stars;if(state.streak===0)state.streak=1;
+  Object.keys(qz.hw).forEach(function(k){
+    state.hwPages.push({img:qz.hw[k],label:qz.cfg.title+" — câu "+(parseInt(k,10)+1),checked:false,kind:"Bài làm"});
+  });
+  document.getElementById("quizSec").classList.add("hidden");
+  var rs=document.getElementById("resultSec");rs.classList.remove("hidden");
+  document.getElementById("resultScore").textContent=qz.right+"/"+qz.qs.length;
+  document.getElementById("resultStars").textContent=stars;
+  document.getElementById("resultMsg").textContent=qz.right>=qz.qs.length?"Xuất sắc! Đúng hết cả lượt 🎉":qz.right>=qz.qs.length*0.7?"Rất tốt! Xem lại vài câu sai là hoàn hảo.":"Cố lên! Mở phần Ôn câu đã sai để luyện lại nhé.";
+  state.quiz=null;updateChips();renderTopics();renderChecklist();renderGallery();renderReport();
+  rs.scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("btnAgain").addEventListener("click",function(){
+  var g=state.grade;var list=TOPICS[g];var t=list[ri(0,list.length-1)];
+  startQuiz({type:"topic",topicId:t[0],title:t[2]+" · "+GRADE_NAMES[g],count:10});
+});
+document.getElementById("btnBackTopics").addEventListener("click",function(){
+  document.getElementById("resultSec").classList.add("hidden");
+  document.getElementById("topics").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("btnStart").addEventListener("click",function(){
+  document.getElementById("topics").scrollIntoView({behavior:"smooth"});
+});
+
+/* Daily problem — cố định trong ngày, đổi theo ngày */
+function dailyQuestion(){
+  var now=new Date();var seed=now.getFullYear()*372+(now.getMonth()+1)*31+now.getDate()+state.grade*97;
+  var saved=Math.random;Math.random=function(){seed=(seed*9301+49297)%233280;return seed/233280;};
+  var list=TOPICS[state.grade];var t=list[seed%list.length];var q=t[4](state.grade,1);q.topicId=t[0];q.topicName=t[2];
+  if(q._displayAns!==undefined)q.answer=q._displayAns;
+  Math.random=saved;return q;
+}
+document.getElementById("btnDaily").addEventListener("click",function(){
+  startQuiz({type:"daily",title:"Bài toán mỗi ngày · "+GRADE_NAMES[state.grade],count:1,question:dailyQuestion()});
+});
+
+/* Exams */
+document.getElementById("btnExam1").addEventListener("click",function(){startQuiz({type:"exam",title:"Đề thi thử Học kì 1 · "+GRADE_NAMES[state.grade],count:15});});
+document.getElementById("btnExam2").addEventListener("click",function(){startQuiz({type:"exam",title:"Đề thi thử Học kì 2 · "+GRADE_NAMES[state.grade],count:15});});
+
+/* Wrong review */
+function renderWrong(){
+  var el=document.getElementById("wrongList");var btn=document.getElementById("btnReviewWrong");
+  document.getElementById("wrongInfo").textContent=state.wrong.length?("Có "+state.wrong.length+" câu cần ôn lại."):"Câu sai sẽ nằm ở đây để con làm lại đến khi đúng.";
+  if(!state.wrong.length){el.innerHTML='<div class="empty">Chưa có câu sai nào. Làm một lượt ở trên nhé!</div>';btn.classList.add("hidden");return;}
+  el.innerHTML="";
+  state.wrong.slice(-8).forEach(function(w){
+    var d=document.createElement("div");d.className="row-item";
+    d.innerHTML='<span class="tag b">'+GRADE_NAMES[w.grade]+'</span> <span class="tag g">'+w.topicName+'</span><div class="rt" style="margin-top:6px">'+w.text+'</div><div class="rm">Đáp án đúng: '+(typeof w.answer==="number"?fmt(w.answer):w.answer)+'</div>';
+    el.appendChild(d);
+  });
+  btn.classList.remove("hidden");
+}
+document.getElementById("btnReviewWrong").addEventListener("click",function(){
+  var qs=state.wrong.map(function(w){return {text:w.text,answer:w.answer,explain:w.explain,choices:w.choices,_strChoices:w._strChoices,fig:w.fig,topicId:w.topicId,topicName:w.topicName};});
+  state.wrong=[];renderWrong();
+  startQuiz({type:"wrong",title:"Ôn câu đã sai",count:qs.length,questions:qs});
+});
+
+/* Parent report */
+function renderReport(){
+  var el=document.getElementById("reportList");
+  var keys=Object.keys(state.topicStats);
+  if(!keys.length){el.innerHTML='<div class="empty">Chưa có dữ liệu — con chưa làm lượt nào trong phiên này.</div>';return;}
+  el.innerHTML="";
+  keys.sort().forEach(function(k){
+    var s=state.topicStats[k];var pct=Math.round(s.right/s.done*100);
+    var d=document.createElement("div");d.className="row-item";
+    d.innerHTML='<div class="rt">'+s.name+' <span class="tag '+(pct>=80?"g":pct>=50?"a":"p")+'">'+pct+'% đúng</span></div><div class="rm">Đã làm '+s.done+' câu · đúng '+s.right+' câu'+(pct<50?" · ⚠️ Nên luyện thêm phần này":"")+'</div>';
+    el.appendChild(d);
+  });
+}
+function renderGallery(){
+  var el=document.getElementById("hwGallery");
+  var pending=state.hwPages.filter(function(p){return !p.checked;}).length;
+  document.getElementById("pendingCount").textContent=pending;
+  if(!state.hwPages.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">Chưa có bài viết tay nào được lưu.</div>';return;}
+  el.innerHTML="";
+  state.hwPages.forEach(function(p,i){
+    var f=document.createElement("figure");
+    var img=document.createElement("img");img.src=p.img;img.alt="Bài viết tay: "+p.label;
+    var cap=document.createElement("figcaption");cap.textContent=p.label+(p.checked?" · ✅ Đã kiểm tra":" · ⏳ Chờ kiểm tra");
+    var b=document.createElement("button");b.className="tool-btn";b.style.margin="0 10px 10px";b.textContent=p.checked?"Bỏ dấu đã kiểm tra":"✔ Đánh dấu đã kiểm tra";
+    b.addEventListener("click",function(){p.checked=!p.checked;renderGallery();updateChips();});
+    f.appendChild(img);f.appendChild(cap);f.appendChild(b);el.appendChild(f);
+  });
+}
+function updateChips(){
+  document.getElementById("chipStars").textContent=state.stars;
+  document.getElementById("chipStreak").textContent=state.streak;
+  document.getElementById("chipDone").textContent=state.done;
+  document.getElementById("chipPending").textContent=state.hwPages.filter(function(p){return !p.checked;}).length;
+}
+
+/* Handwriting toggles & notebook */
+document.getElementById("hwToggle").addEventListener("click",function(){
+  var z=document.getElementById("hwZone");var open=z.classList.toggle("hidden")===false;
+  this.textContent=open?"Đóng ô viết":"Mở ô viết";this.setAttribute("aria-expanded",open?"true":"false");
+});
+document.getElementById("btnSaveNb").addEventListener("click",function(){
+  if(!nbPad||nbPad.isBlank()){toast("Trang viết đang trống — con viết gì đó trước nhé!");return;}
+  state.hwPages.push({img:nbPad.dataURL(),label:"Vở viết tay tự do · "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}),checked:false,kind:"Vở viết tay"});
+  nbPad.clear();renderGallery();updateChips();toast("Đã lưu trang viết — bố mẹ xem ở Góc phụ huynh nhé!");
+});
+
+/* ================= PWA files for GitHub Pages ================= */
+var MANIFEST={
+  name:"Học Toán Lớp 1–5",short_name:"Học Toán 1–5",start_url:".",scope:".",display:"standalone",
+  background_color:"#eef7ee",theme_color:"#16a34a",lang:"vi",
+  icons:[
+    {src:"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"}
+  ]
+};
+var SW_CODE=[
+"// Service worker cho Học Toán Lớp 1–5 (bản PWA tĩnh)",
+"var CACHE = 'hoc-toan-v2';",
+"var CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];",
+"self.addEventListener('install', function(e){",
+"  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).then(function(){ return self.skipWaiting(); }));",
+"});",
+"self.addEventListener('activate', function(e){",
+"  e.waitUntil(caches.keys().then(function(keys){",
+"    return Promise.all(keys.map(function(k){ if(k !== CACHE) return caches.delete(k); }));",
+"  }).then(function(){ return self.clients.claim(); }));",
+"});",
+"self.addEventListener('fetch', function(e){",
+"  if(e.request.method !== 'GET') return;",
+"  // Ưu tiên bản mới từ mạng (để nhận cập nhật khi push lên GitHub), lỗi mạng thì dùng bản đã lưu -> học offline được",
+"  e.respondWith(",
+"    fetch(e.request).then(function(res){",
+"      var copy = res.clone();",
+"      caches.open(CACHE).then(function(c){ c.put(e.request, copy); });",
+"      return res;",
+"    }).catch(function(){ return caches.match(e.request); })",
+"  );",
+"});",
+""].join("\n");
+document.getElementById("manifestCode").textContent=JSON.stringify(MANIFEST,null,2);
+document.getElementById("swCode").textContent=SW_CODE;
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},400);
+}
+document.getElementById("dlManifest").addEventListener("click",function(){download("manifest.webmanifest",JSON.stringify(MANIFEST,null,2),"application/json");toast("Đã tải manifest.webmanifest");});
+document.getElementById("dlSw").addEventListener("click",function(){download("sw.js",SW_CODE,"text/javascript");toast("Đã tải sw.js");});
+/* Gắn manifest động + đăng ký service worker khi chạy trên GitHub Pages (bỏ qua nếu môi trường nhúng chặn) */
+/* manifest gắn tĩnh trong <head> (manifest.webmanifest) để trình duyệt nhận diện cài đặt */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    try{
+      fetch("sw.js",{method:"HEAD"}).then(function(r){if(r.ok)navigator.serviceWorker.register("sw.js").catch(function(){});}).catch(function(){});
+    }catch(e){}
+  });
+}
+
+/* ================= Init ================= */
+qPad=makePad("qPad","qPadTools");
+nbPad=makePad("nbPad","nbTools");
+renderTopics();renderChecklist();renderWrong();renderReport();renderGallery();updateChips();
+</script>
+</body>
+</html>
