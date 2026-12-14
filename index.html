@@ -132,17 +132,17 @@ section.block{margin-top:30px}
 .hidden{display:none !important}
 
 /* Handwriting */
-.hw{margin-top:16px;border:2px dashed var(--line);border-radius:16px;padding:12px;background:var(--soft)}
+.hw{margin-top:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:2px dashed var(--line);border-radius:16px;padding:12px;background:var(--soft)}
 .hw-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .hw-tools .lbl{font-weight:800;margin-right:2px}
 .swatch{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0;min-height:40px}
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
 .tool-btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;min-height:40px}
 .tool-btn[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
-canvas.pad{width:100%;height:230px;display:block;border-radius:12px;background:#fffdf5;touch-action:none;
+canvas.pad{width:100%;height:380px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:block;border-radius:12px;background:#fffdf5;touch-action:none;
   background-image:repeating-linear-gradient(#fffdf5,#fffdf5 31px,#dbeafe 32px);border:1.5px solid var(--line)}
 @media (prefers-color-scheme: dark){canvas.pad{background-color:#fdfdf8;background-image:repeating-linear-gradient(#fdfdf8,#fdfdf8 31px,#bfdbfe 32px)}}
-canvas.pad.tall{height:300px}
+canvas.pad.tall{height:460px}
 .hw-note{font-size:.85rem;color:var(--muted);font-weight:600;margin-top:8px}
 
 /* Lists / report */
@@ -272,7 +272,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.88rem;font-weight:600;text-
         </div>
         <div id="hwZone" class="hidden">
           <div class="hw-tools" id="qPadTools"></div>
-          <canvas class="pad" id="qPad" width="900" height="330" aria-label="Ô viết tay cho câu hiện tại"></canvas>
+          <canvas class="pad" id="qPad" width="900" height="545" aria-label="Ô viết tay cho câu hiện tại"></canvas>
           <p class="hw-note">Bài viết tay được lưu kèm từng câu trong lượt này — bố mẹ mở mục Góc phụ huynh ở dưới để xem lại và soát bước tính của con.</p>
         </div>
       </div>
@@ -333,7 +333,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.88rem;font-weight:600;text-
     <div class="sec-head"><h2 id="h-notebook">Vở viết tay của con</h2><p>Viết tự do bằng S Pen, lưu lại để bố mẹ kiểm tra.</p></div>
     <div class="card">
       <div class="hw-tools" id="nbTools"></div>
-      <canvas class="pad tall" id="nbPad" width="900" height="430" aria-label="Vở viết tay tự do"></canvas>
+      <canvas class="pad tall" id="nbPad" width="900" height="660" aria-label="Vở viết tay tự do"></canvas>
       <div class="quiz-actions">
         <button class="btn btn-green" id="btnSaveNb">💾 Lưu trang viết này</button>
       </div>
@@ -602,9 +602,18 @@ function makePad(canvasId,toolsId,onSave){
   ctx.fillStyle="#fffdf5";ctx.fillRect(0,0,cv.width,cv.height);
   var drawing=false,last=null,color="#1d4ed8",eraser=false,stack=[];
   function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height,p:e.pressure&&e.pressure>0?e.pressure:0.5};}
-  cv.addEventListener("pointerdown",function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=pos(e);stack.push(ctx.getImageData(0,0,cv.width,cv.height));if(stack.length>25)stack.shift();});
-  cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);ctx.strokeStyle=eraser?"#fffdf5":color;ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=eraser?22:1.4+p.p*4.4;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
-  function stop(){drawing=false;}
+  cv.addEventListener("contextmenu",function(e){e.preventDefault();});
+  cv.addEventListener("selectstart",function(e){e.preventDefault();});
+  var activeId=null;
+  function dot(p){ctx.fillStyle=eraser?"#fffdf5":color;ctx.beginPath();ctx.arc(p.x,p.y,(eraser?22:1.4+p.p*4.4)/2,0,Math.PI*2);ctx.fill();}
+  function seg(a,b){ctx.strokeStyle=eraser?"#fffdf5":color;ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=eraser?22:1.4+b.p*4.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  cv.addEventListener("pointerdown",function(e){e.preventDefault();if(activeId!==null)return;activeId=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}drawing=true;last=pos(e);dot(last);stack.push(ctx.getImageData(0,0,cv.width,cv.height));if(stack.length>25)stack.shift();});
+  cv.addEventListener("pointermove",function(e){if(!drawing||e.pointerId!==activeId)return;e.preventDefault();
+    // Bút S Pen viết nhanh: trình duyệt gộp nhiều điểm vào một sự kiện,
+    // phải lấy hết các điểm bị gộp ra vẽ thì nét mới không đứt/mất.
+    var evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+    for(var i=0;i<evs.length;i++){var p=pos(evs[i]);seg(last,p);last=p;}});
+  function stop(e){if(e&&activeId!==null&&e.pointerId!==activeId)return;drawing=false;activeId=null;}
   cv.addEventListener("pointerup",stop);cv.addEventListener("pointercancel",stop);
   var tools=document.getElementById(toolsId);
   if(tools){

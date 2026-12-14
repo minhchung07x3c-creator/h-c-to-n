@@ -1,5 +1,5 @@
 // Service worker cho Học Toán Lớp 1–5 (bản PWA tĩnh)
-var CACHE = 'hoc-toan-v2';
+var CACHE = 'hoc-toan-v4';
 var CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).then(function(){ return self.skipWaiting(); }));
